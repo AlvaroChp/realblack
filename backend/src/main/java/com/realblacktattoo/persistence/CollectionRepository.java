@@ -148,7 +148,7 @@ public class CollectionRepository {
                 + ") VALUES (" + String.join(", ", columns.stream().map(c -> "?").toList()) + ")";
         Connection connection = DataSourceUtils.getConnection(dataSource);
         try {
-            connection.setAutoCommit(false);
+            if (!DataSourceUtils.isConnectionTransactional(connection, dataSource)) connection.setAutoCommit(false);
             long id;
             ObjectNode row = newEmptyRow();
             try (PreparedStatement statement = connection.prepareStatement(sql, new String[]{"id"})) {
@@ -165,14 +165,14 @@ public class CollectionRepository {
                     id = keys.getLong(1);
                 }
             }
-            connection.commit();
+            if (!DataSourceUtils.isConnectionTransactional(connection, dataSource)) connection.commit();
             ObjectNode created = find(collection, id);
             return created != null ? created : row;
         } catch (SQLException exception) {
-            rollback(connection);
+            if (!DataSourceUtils.isConnectionTransactional(connection, dataSource)) rollback(connection);
             throw translate(exception);
         } finally {
-            restoreAutoCommit(connection);
+            if (!DataSourceUtils.isConnectionTransactional(connection, dataSource)) restoreAutoCommit(connection);
             DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
@@ -189,7 +189,7 @@ public class CollectionRepository {
                 + " WHERE id = ?";
         Connection connection = DataSourceUtils.getConnection(dataSource);
         try {
-            connection.setAutoCommit(false);
+            if (!DataSourceUtils.isConnectionTransactional(connection, dataSource)) connection.setAutoCommit(false);
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 for (Column column : columns) {
@@ -198,16 +198,16 @@ public class CollectionRepository {
                 statement.setLong(index, id);
                 int updated = statement.executeUpdate();
                 if (updated == 0) {
-                    connection.rollback();
+                    if (!DataSourceUtils.isConnectionTransactional(connection, dataSource)) connection.rollback();
                     return null;
                 }
             }
-            connection.commit();
+            if (!DataSourceUtils.isConnectionTransactional(connection, dataSource)) connection.commit();
         } catch (SQLException exception) {
-            rollback(connection);
+            if (!DataSourceUtils.isConnectionTransactional(connection, dataSource)) rollback(connection);
             throw translate(exception);
         } finally {
-            restoreAutoCommit(connection);
+            if (!DataSourceUtils.isConnectionTransactional(connection, dataSource)) restoreAutoCommit(connection);
             DataSourceUtils.releaseConnection(connection, dataSource);
         }
         return find(collection, id);

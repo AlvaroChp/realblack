@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -62,7 +63,15 @@ export class SolicitarCita {
       })
       .subscribe({
         next: () => this.router.navigate(['/gracias']),
-        error: () => this.error.set('No se pudo enviar la solicitud. Inténtalo de nuevo.')
+        error: (response: HttpErrorResponse) => {
+          if (response.status === 0) {
+            this.error.set('No se pudo conectar con el estudio. Comprueba tu conexión e inténtalo de nuevo.');
+          } else if (response.status === 400 && typeof response.error?.error === 'string') {
+            this.error.set(response.error.error);
+          } else {
+            this.error.set('No se pudo guardar la solicitud. Inténtalo de nuevo más tarde.');
+          }
+        }
       });
   }
 }

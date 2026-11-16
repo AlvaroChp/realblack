@@ -30,12 +30,14 @@ public class ApiController {
     private final ObjectMapper mapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final com.realblacktattoo.mail.MailQueue mail;
 
     public ApiController(
             CollectionRepository repository,
             ObjectMapper mapper,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            JwtService jwtService, com.realblacktattoo.mail.MailQueue mail) {
+        this.mail = mail;
         this.repository = repository;
         this.mapper = mapper;
         this.passwordEncoder = passwordEncoder;
@@ -131,26 +133,32 @@ public class ApiController {
                 return error(HttpStatus.BAD_REQUEST, "El campo '" + required + "' es obligatorio.");
             }
         }
-        body.put("status", "pendiente");
-        try {
-            ObjectNode request = repository.create("requests", body);
-            ObjectNode appointment = mapper.createObjectNode();
-            appointment.put("clientName", request.path("name").asText(""));
-            appointment.put("clientEmail", request.path("email").asText(""));
-            appointment.put("clientPhone", request.path("phone").asText(""));
-            appointment.put("artistName", request.path("artist").asText("Sin asignar"));
-            appointment.put("style", request.path("style").asText(""));
-            appointment.putNull("date");
-            appointment.putNull("time");
-            appointment.put("notes", buildNotes(request));
-            appointment.put("requestId", request.path("id").asLong());
-            appointment.put("status", "pendiente");
-            repository.create("appointments", appointment);
-            return ResponseEntity.status(HttpStatus.CREATED).body(request);
-        } catch (CollectionRepository.BadRequestException exception) {
-            return error(HttpStatus.BAD_REQUEST, exception.getMessage());
+        String email = body.path("email").asText("").trim();
+        if (email.length() > 200 || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            return error(HttpStatus.BAD_REQUEST, "El correo electrónico no es válido.");
         }
+        body.put("email", email);
+        body.put("status", "pendiente");
+        ObjectNode request = repository.create("requests", body);
+        ObjectNode appointment = mapper.createObjectNode();
+        appointment.put("clientName", request.path("name").asText(""));
+        appointment.put("clientEmail", request.path("email").asText(""));
+        appointment.put("clientPhone", request.path("phone").asText(""));
+        appointment.put("artistName", request.path("artist").asText("Sin asignar"));
+        appointment.put("style", request.path("style").asText(""));
+        appointment.putNull("date");
+        appointment.putNull("time");
+        appointment.put("notes", buildNotes(request));
+        appointment.put("requestId", request.path("id").asLong());
+        appointment.put("status", "pendiente");
+        repository.create("appointments", appointment);
+        mail.enqueue(email, "RealBlack Tattoo · Hemos recibido tu solicitud de cita",
+                "Hola " + request.path("name").asText() + ",\n\nHemos recibido tu solicitud de cita. " +
+                "El estudio revisará tu solicitud y se pondrá en contacto contigo en este correo: " + email +
+                ".\n\nLa fecha y hora todavía están pendientes de confirmar.\n\nGracias por contactar con RealBlack Tattoo.\n\nNo responder a este email.");
+        return ResponseEntity.status(HttpStatus.CREATED).body(request);
     }
+
 
     private static String buildNotes(ObjectNode request) {
         String idea = request.path("idea").asText("");

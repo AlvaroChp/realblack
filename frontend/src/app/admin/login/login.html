@@ -1,21 +1,31 @@
 <main>
-  <h2>Iniciar sesión</h2>
-
-  <form (ngSubmit)="submit()">
-    <div>
+  <h2>{{ resetToken ? 'Crear nueva contraseña' : recovering() ? 'Recuperar contraseña' : 'Iniciar sesión' }}</h2>
+  @if (error()) { <p class="error-text" role="alert">{{ error() }}</p> }
+  @if (message()) { <p role="status">{{ message() }}</p> }
+  @if (resetToken) {
+    <form #resetForm="ngForm" (ngSubmit)="reset()">
+      <label for="nueva">Nueva contraseña (12 a 72 caracteres):</label>
+      <input id="nueva" name="nueva" type="password" autocomplete="new-password" required minlength="12" maxlength="72" [(ngModel)]="newPassword">
+      <label for="repetir">Repite la contraseña:</label>
+      <input id="repetir" name="repetir" type="password" autocomplete="new-password" required [(ngModel)]="repeatPassword">
+      <button type="submit" [disabled]="busy() || resetForm.invalid">Guardar contraseña</button>
+    </form>
+  } @else if (recovering()) {
+    <p>Introduce tu usuario de administrador o manager. Enviaremos un enlace al correo de recuperación configurado.</p>
+    <form #recoveryForm="ngForm" (ngSubmit)="recover()">
+      <label for="recuperarUsuario">Usuario:</label>
+      <input id="recuperarUsuario" name="recuperarUsuario" autocomplete="username" required maxlength="100" [(ngModel)]="username">
+      <button type="submit" [disabled]="busy() || recoveryForm.invalid">Enviar enlace</button>
+    </form>
+    <button type="button" [disabled]="busy()" (click)="recovering.set(false); error.set(''); message.set('')">Volver al inicio de sesión</button>
+  } @else {
+    <form #loginForm="ngForm" (ngSubmit)="submit()">
       <label for="usuario">Usuario:</label>
-      <input type="text" id="usuario" name="usuario" autocomplete="username" [(ngModel)]="username" required>
-    </div>
-
-    <div>
+      <input id="usuario" name="usuario" autocomplete="username" required [(ngModel)]="username">
       <label for="contrasena">Contraseña:</label>
-      <input type="password" id="contrasena" name="contrasena" autocomplete="current-password" [(ngModel)]="password" required>
-    </div>
-
-    @if (error()) {
-      <p class="error-text">{{ error() }}</p>
-    }
-
-    <button type="submit">Entrar</button>
-  </form>
+      <input type="password" id="contrasena" name="contrasena" autocomplete="current-password" required [(ngModel)]="password">
+      <button type="submit" [disabled]="loginForm.invalid">Entrar</button>
+    </form>
+    <button type="button" (click)="recovering.set(true); error.set(''); message.set('')">¿Has olvidado tu contraseña?</button>
+  }
 </main>

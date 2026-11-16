@@ -15,6 +15,39 @@ export class Login {
   username = '';
   password = '';
   error = signal('');
+  message = signal('');
+  busy = signal(false);
+  recovering = signal(false);
+  resetToken = new URLSearchParams(window.location.hash.slice(1)).get('reset') ?? '';
+  newPassword = '';
+  repeatPassword = '';
+  constructor() {
+    if (this.resetToken) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  recover() {
+    this.error.set(''); this.message.set(''); this.busy.set(true);
+    this.auth.requestPasswordReset(this.username).subscribe({
+      next: result => { this.message.set(result.message); this.busy.set(false); },
+      error: () => { this.error.set('No se ha podido solicitar el cambio. Inténtalo de nuevo.'); this.busy.set(false); }
+    });
+  }
+  reset() {
+    this.error.set(''); this.message.set('');
+    if (this.newPassword !== this.repeatPassword) {
+      this.error.set('Las contraseñas no coinciden.'); return;
+    }
+    this.busy.set(true);
+    this.auth.confirmPasswordReset(this.resetToken, this.newPassword).subscribe({
+      next: result => {
+        this.message.set(result.message); this.resetToken = ''; this.password = '';
+        this.newPassword = ''; this.repeatPassword = ''; this.busy.set(false);
+      },
+      error: () => {
+        this.error.set('No se ha podido cambiar la contraseña. Usa entre 12 y 72 caracteres (máximo 72 bytes) o solicita otro enlace si ha caducado.');
+        this.busy.set(false);
+      }
+    });
+  }
 
   submit() {
     this.error.set('');

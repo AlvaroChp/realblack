@@ -32,7 +32,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/password/request", "/auth/password/confirm").permitAll()
                         .requestMatchers(HttpMethod.GET, "/artists", "/portfolio", "/videos").permitAll()
                         .requestMatchers(HttpMethod.POST, "/requests").permitAll()
                         .anyRequest().authenticated())

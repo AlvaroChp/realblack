@@ -94,3 +94,23 @@ ALTER TABLE appointments ADD COLUMN request_id   BIGINT NULL AFTER notes;
 -- valor por defecto (1 MB). Añádelo en el [mysqld] de tu my.cnf, p. ej. en
 -- XAMPP: /opt/lampp/etc/my.cnf  →  max_allowed_packet=64M
 -- (en la sesión actual ya está aplicado con SET GLOBAL; se pierde al reiniciar).
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    user_id BIGINT NOT NULL PRIMARY KEY,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    requested_at DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS email_outbox (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    recipient VARCHAR(200) NOT NULL,
+    subject VARCHAR(250) NOT NULL,
+    body TEXT NOT NULL,
+    attempts INT NOT NULL DEFAULT 0,
+    next_attempt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    sent_at DATETIME NULL
+) ENGINE=InnoDB;
+
+-- Migración para instalaciones existentes: las solicitudes aún no tienen fecha ni hora.
+ALTER TABLE appointments MODIFY COLUMN date DATE NULL, MODIFY COLUMN time TIME NULL;

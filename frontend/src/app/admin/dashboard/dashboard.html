@@ -1,5 +1,7 @@
 <main>
   <h2>Resumen</h2>
+  <button type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Cargando…' : 'Actualizar' }}</button>
+  @if (loadError()) { <p class="error-text" role="alert">{{ loadError() }}</p> }
   <p>
     Hola, {{ auth.user()?.username }}. Tu rol es
     <strong>{{ auth.user()?.role }}</strong
@@ -12,13 +14,13 @@
 
   <section>
     <h3>Solicitudes pendientes</h3>
-    <p>Solicitudes recibidas: {{ requests().length }}</p>
+    @if (!loadError()) { <p>Solicitudes recibidas: {{ requests().length }}</p> }
     <a routerLink="/admin/solicitudes">Gestionar solicitudes</a>
   </section>
 
   <section>
     <h3>Citas</h3>
-    <p>Citas registradas: {{ appointments().length }}</p>
+    @if (!loadError()) { <p>Citas registradas: {{ appointments().length }}</p> }
     <a routerLink="/admin/citas">Gestionar citas</a>
   </section>
 

@@ -42,6 +42,12 @@ export class AuthService {
       );
   }
 
+  requestPasswordReset(username: string) {
+    return this.http.post<{ message: string }>(`${API_URL}/auth/password/request`, { username });
+  }
+  confirmPasswordReset(token: string, password: string) {
+    return this.http.post<{ message: string }>(`${API_URL}/auth/password/confirm`, { token, password });
+  }
   logout() {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);

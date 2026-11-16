@@ -1,5 +1,11 @@
 <main>
   <h2>Solicitudes de cita</h2>
+  <button type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Cargando…' : 'Actualizar' }}</button>
+  <p>La lista se actualiza automáticamente cada 30 segundos.</p>
+  @if (loadError()) {
+    <p class="error-text" role="alert">{{ loadError() }}</p>
+    <a routerLink="/admin/login">Iniciar sesión</a>
+  }
 
   <section>
     <table>
@@ -44,7 +50,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="7">No hay solicitudes recibidas.</td>
+            <td colspan="7">{{ loadError() ? 'No se ha podido consultar la lista.' : !loaded() ? 'Cargando solicitudes…' : 'No hay solicitudes recibidas.' }}</td>
           </tr>
         }
       </tbody>
