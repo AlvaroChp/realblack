@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
-import { ApiService } from '../core/api.service';
 
 @Component({
   selector: 'app-admin-shell',
@@ -20,8 +19,6 @@ import { ApiService } from '../core/api.service';
             @if (auth.isAdmin()) {
               <li><a routerLink="/admin/artistas" routerLinkActive="active">Artistas</a></li>
               <li><a routerLink="/admin/portfolio" routerLinkActive="active">Portfolio</a></li>
-              <li><a routerLink="/admin/videos" routerLinkActive="active">Vídeos</a></li>
-              <li><a routerLink="/admin/usuarios" routerLinkActive="active">Usuarios</a></li>
             }
             <li><a href="#" (click)="logout($event)">Cerrar sesión</a></li>
           </ul>

@@ -6,7 +6,7 @@
     Hola, {{ auth.user()?.username }}. Tu rol es
     <strong>{{ auth.user()?.role }}</strong
     >@if (auth.isAdmin()) {
-      : puedes gestionar todo el contenido del sitio.
+      : puedes gestionar solicitudes, citas, artistas y portfolio.
     } @else {
       : puedes gestionar solicitudes y citas.
     }
@@ -30,13 +30,8 @@
       <ul>
         <li><a routerLink="/admin/artistas">Gestionar artistas</a></li>
         <li><a routerLink="/admin/portfolio">Gestionar portfolio</a></li>
-        <li><a routerLink="/admin/videos">Gestionar vídeos</a></li>
       </ul>
     </section>
 
-    <section>
-      <h3>Usuarios</h3>
-      <a routerLink="/admin/usuarios">Gestionar usuarios y permisos</a>
-    </section>
   }
 </main>
