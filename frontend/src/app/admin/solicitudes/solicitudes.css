@@ -1,0 +1,68 @@
+main {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.field-label {
+  display: none;
+}
+
+.review-image {
+  max-width: min(100%, 320px);
+  max-height: 240px;
+}
+
+@media (max-width: 900px) {
+  .request-list {
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  table {
+    display: block;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  tbody tr {
+    display: grid;
+    padding: 0.25rem 0.85rem;
+    background: var(--bg-main);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  td {
+    display: block;
+    min-width: 0;
+    padding: 0.55rem 0;
+  }
+
+  td:last-child {
+    border-bottom: 0;
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+}
