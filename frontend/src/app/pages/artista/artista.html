@@ -3,7 +3,7 @@
       <article>
         <h2>{{ artist.name }}</h2>
         @if (artist.image) {
-          <img [src]="artist.image" [alt]="artist.name">
+          <img class="profile-photo" [src]="artist.image" [alt]="artist.name">
         }
         <p>{{ artist.bio }}</p>
         <p>Especialidad: {{ artist.specialty }}</p>
@@ -12,12 +12,21 @@
 
       <section>
         <h3>Trabajos de {{ artist.name }}</h3>
-        @for (work of artistWorks(); track work.id) {
-          <article>
-            <h4><a [routerLink]="['/portfolio', work.id]">{{ work.title }}</a></h4>
-            <p>{{ work.description }}</p>
-          </article>
-        } @empty {
+        @if (artistWorks().length) {
+          <ul class="work-grid">
+            @for (work of artistWorks(); track work.id) {
+              <li>
+                <a class="work-link" [routerLink]="['/portfolio', work.id]">
+                  @if (work.image) {
+                    <img [src]="work.image" alt="" width="200" height="200" loading="lazy">
+                  }
+                  <span>{{ work.title }}</span>
+                </a>
+                <p>{{ work.description }}</p>
+              </li>
+            }
+          </ul>
+        } @else {
           <p>Aún no hay trabajos publicados de este artista.</p>
         }
       </section>

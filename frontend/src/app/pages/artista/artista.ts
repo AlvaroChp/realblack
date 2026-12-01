@@ -7,6 +7,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
   imports: [RouterLink],
   selector: 'app-artista',
   templateUrl: './artista.html',
+  styleUrl: './artista.css',
 })
 export class Artista {
   private api = inject(ApiService);
