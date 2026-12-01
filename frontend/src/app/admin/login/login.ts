@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
@@ -53,7 +54,11 @@ export class Login {
     this.error.set('');
     this.auth.login(this.username, this.password).subscribe({
       next: () => this.router.navigate(['/admin']),
-      error: () => this.error.set('Usuario o contraseña incorrectos.')
+      error: (response: HttpErrorResponse) => {
+        this.error.set(response.status === 401
+          ? 'Usuario o contraseña incorrectos.'
+          : 'No se ha podido iniciar sesión. Comprueba que el servidor esté disponible e inténtalo de nuevo.');
+      }
     });
   }
 }

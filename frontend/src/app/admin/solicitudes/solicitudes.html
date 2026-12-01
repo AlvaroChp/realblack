@@ -7,50 +7,55 @@
     <a routerLink="/admin/login">Iniciar sesión</a>
   }
 
-  <section>
-    <table>
-      <thead>
-        <tr>
-          <th>Cliente</th>
-          <th>Contacto</th>
-          <th>Idea</th>
-          <th>Referencia</th>
-          <th>Artista</th>
-          <th>Estado</th>
-          <th>Acción</th>
+  <section class="request-list">
+    <table role="table" aria-label="Solicitudes de cita">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Cliente</th>
+          <th role="columnheader" scope="col">Contacto</th>
+          <th role="columnheader" scope="col">Idea</th>
+          <th role="columnheader" scope="col">Referencia</th>
+          <th role="columnheader" scope="col">Artista</th>
+          <th role="columnheader" scope="col">Estado</th>
+          <th role="columnheader" scope="col">Acción</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         @for (request of requests(); track request.id) {
-          <tr>
-            <td>{{ request.name }}</td>
-            <td>
+          <tr role="row">
+            <td role="cell"><span class="field-label" aria-hidden="true">Cliente</span>{{ request.name }}</td>
+            <td role="cell">
+              <span class="field-label" aria-hidden="true">Contacto</span>
               {{ request.email }}<br>
               <small>{{ request.phone }}</small>
             </td>
-            <td>{{ request.idea }}</td>
-            <td>
+            <td role="cell"><span class="field-label" aria-hidden="true">Idea</span>{{ request.idea }}</td>
+            <td role="cell">
+              <span class="field-label" aria-hidden="true">Referencia</span>
               @if (request.referenceImage) {
                 <button type="button" class="ghost" (click)="showImage(request)">Ver imagen</button>
               } @else {
                 —
               }
             </td>
-            <td>{{ request.artist || 'Sin preferencia' }}</td>
-            <td>{{ request.status }}</td>
-            <td class="card-actions">
-              <button type="button" class="ghost" (click)="review(request)">Revisar</button>
-              @if (request.status === 'pendiente') {
-                <button type="button" class="ghost" (click)="setStatus(request, 'rechazada')">Rechazar</button>
-              }
-              @if (auth.isAdmin()) {
-                <button type="button" class="danger" (click)="remove(request)">Eliminar</button>
-              }
+            <td role="cell"><span class="field-label" aria-hidden="true">Artista</span>{{ request.artist || 'Sin preferencia' }}</td>
+            <td role="cell"><span class="field-label" aria-hidden="true">Estado</span>{{ request.status }}</td>
+            <td role="cell">
+              <span class="field-label" aria-hidden="true">Acción</span>
+              <div class="card-actions">
+                <button type="button" class="ghost" (click)="review(request)">Revisar</button>
+                @if (request.status === 'pendiente') {
+                  <button type="button" class="ghost" (click)="setStatus(request, 'rechazada')">Rechazar</button>
+                }
+                @if (auth.isAdmin()) {
+                  <button type="button" class="danger" (click)="remove(request)">Eliminar</button>
+                }
+              </div>
             </td>
           </tr>
         } @empty {
-          <tr>
-            <td colspan="7">{{ loadError() ? 'No se ha podido consultar la lista.' : !loaded() ? 'Cargando solicitudes…' : 'No hay solicitudes recibidas.' }}</td>
+          <tr role="row">
+            <td role="cell" colspan="7">{{ loadError() ? 'No se ha podido consultar la lista.' : !loaded() ? 'Cargando solicitudes…' : 'No hay solicitudes recibidas.' }}</td>
           </tr>
         }
       </tbody>
@@ -72,7 +77,7 @@
       @if (request.referenceImage) {
         <p>
           Imagen de referencia:<br>
-          <img [src]="request.referenceImage" alt="Imagen de referencia de {{ request.name }}" style="max-width: 320px; max-height: 240px;">
+          <img class="review-image" [src]="request.referenceImage" alt="Imagen de referencia de {{ request.name }}">
         </p>
       }
 

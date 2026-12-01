@@ -12,6 +12,7 @@ import { CitationRequest } from '../../core/models';
   imports: [FormsModule, RouterLink],
   selector: 'app-admin-solicitudes',
   templateUrl: './solicitudes.html',
+  styleUrl: './solicitudes.css',
 })
 export class Solicitudes {
   private api = inject(ApiService);
