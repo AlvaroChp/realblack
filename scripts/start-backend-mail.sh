@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+: "${SMTP_USERNAME:?Configura SMTP_USERNAME con la dirección de Gmail del estudio.}"
 backend_port=${PORT:-3000}
 if ( : > /dev/tcp/127.0.0.1/"$backend_port" ) 2>/dev/null; then
   echo "El puerto $backend_port ya está ocupado. Detén el backend anterior con Ctrl+C antes de arrancar otro." >&2
@@ -20,7 +21,7 @@ if [[ -z "${SMTP_PASSWORD:-}" ]]; then
     echo "Ejecuta este script en una terminal o configura SMTP_PASSWORD en el entorno." >&2
     exit 1
   fi
-  read -r -s -p "Contraseña de aplicación de Gmail para alvarochp@gmail.com: " SMTP_PASSWORD
+  read -r -s -p "Contraseña de aplicación de Gmail para $SMTP_USERNAME: " SMTP_PASSWORD
   printf '\n'
   save_password=true
 fi
@@ -37,10 +38,7 @@ if [[ "$save_password" == true ]]; then
 fi
 export SMTP_PASSWORD
 export MAIL_ENABLED=true
-export SMTP_HOST=smtp.gmail.com
-export SMTP_PORT=587
-export SMTP_USERNAME=alvarochp@gmail.com
-export MAIL_FROM=alvarochp@gmail.com
-export MAIL_REPLY_TO=alvarochp@gmail.com
+export SMTP_HOST="${SMTP_HOST:-smtp.gmail.com}"
+export SMTP_PORT="${SMTP_PORT:-587}"
 cd -- "$script_dir/../backend"
 exec bash mvnw spring-boot:run

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { User } from './models';
 
-export const API_URL = 'http://localhost:3000/api';
+export const API_URL = '/api';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

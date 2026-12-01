@@ -1,0 +1,9 @@
+.git
+.github
+.local
+**/node_modules
+**/dist
+**/.angular
+**/target
+**/.env
+**/.env.*

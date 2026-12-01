@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
-@RequestMapping
+@RequestMapping("/api")
 public class ApiController {
 
     private final CollectionRepository repository;
@@ -119,7 +119,11 @@ public class ApiController {
             body.put("password", passwordEncoder.encode(body.path("password").asText()));
         }
         try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(repository.create(collection, body));
+            ObjectNode created = repository.create(collection, body);
+            if ("users".equals(collection)) {
+                created.remove("password");
+            }
+            return ResponseEntity.status(HttpStatus.CREATED).body(created);
         } catch (CollectionRepository.BadRequestException exception) {
             return error(HttpStatus.BAD_REQUEST, exception.getMessage());
         }
@@ -139,7 +143,13 @@ public class ApiController {
         }
         body.put("email", email);
         body.put("status", "pendiente");
-        ObjectNode request = repository.create("requests", body);
+        body.put("observations", body.path("observations").asText(""));
+        ObjectNode request;
+        try {
+            request = repository.create("requests", body);
+        } catch (CollectionRepository.BadRequestException exception) {
+            return error(HttpStatus.BAD_REQUEST, exception.getMessage());
+        }
         ObjectNode appointment = mapper.createObjectNode();
         appointment.put("clientName", request.path("name").asText(""));
         appointment.put("clientEmail", request.path("email").asText(""));
@@ -204,6 +214,9 @@ public class ApiController {
         }
         try {
             ObjectNode updated = repository.update(collection, id, body);
+            if (updated != null && "users".equals(collection)) {
+                updated.remove("password");
+            }
             return updated == null
                     ? error(HttpStatus.NOT_FOUND, "Recurso no encontrado.")
                     : ResponseEntity.ok(updated);

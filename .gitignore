@@ -5,3 +5,5 @@ target/
 
 # Credenciales locales del correo
 .local/
+.env
+.env.*

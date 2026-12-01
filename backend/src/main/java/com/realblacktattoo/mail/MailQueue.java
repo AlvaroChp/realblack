@@ -32,8 +32,7 @@ public class MailQueue {
     @Transactional
     public void deliver() {
         if (!enabled) return;
-        // FOR UPDATE serializa los trabajadores y también funciona en MariaDB 10.4.
-        var rows = jdbc.queryForList("SELECT * FROM email_outbox WHERE sent_at IS NULL AND next_attempt <= CURRENT_TIMESTAMP ORDER BY id LIMIT 20 FOR UPDATE");
+        var rows = jdbc.queryForList("SELECT * FROM email_outbox WHERE sent_at IS NULL AND next_attempt <= CURRENT_TIMESTAMP ORDER BY id LIMIT 20 FOR UPDATE SKIP LOCKED");
         for (var row : rows) {
             try {
                 var message = new SimpleMailMessage();
@@ -45,7 +44,7 @@ public class MailQueue {
             } catch (org.springframework.mail.MailException exception) {
                 int failures = ((Number) row.get("attempts")).intValue() + 1;
                 int retrySeconds = failures >= 10 ? 300 : 5;
-                jdbc.update("UPDATE email_outbox SET attempts = attempts + 1, next_attempt = TIMESTAMPADD(SECOND, ?, CURRENT_TIMESTAMP) WHERE id = ?",
+                jdbc.update("UPDATE email_outbox SET attempts = attempts + 1, next_attempt = clock_timestamp() + (? * INTERVAL '1 second') WHERE id = ?",
                         retrySeconds, row.get("id"));
                 Throwable cause = exception;
                 while (cause.getCause() != null && cause.getCause() != cause) cause = cause.getCause();

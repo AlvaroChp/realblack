@@ -1,22 +1,30 @@
 package com.realblacktattoo.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.Map;
 
 @Service
 public class JwtService {
-    private static final String SECRET = "realblack-tattoo-development-secret-change-in-production";
     private static final long VALIDITY_SECONDS = 8 * 60 * 60;
     private final ObjectMapper mapper;
 
-    public JwtService(ObjectMapper mapper) {
+    private final SecretKeySpec key;
+
+    public JwtService(ObjectMapper mapper, @Value("${app.jwt-secret}") String secret) {
+        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (secret.isBlank() || bytes.length < 32) {
+            throw new IllegalArgumentException("Configura JWT_SECRET con al menos 32 bytes aleatorios.");
+        }
+        this.key = new SecretKeySpec(bytes, "HmacSHA256");
         this.mapper = mapper;
     }
 
@@ -37,7 +45,9 @@ public class JwtService {
     public Map<String, Object> parse(String token) {
         try {
             String[] parts = token.split("\\.");
-            if (parts.length != 3 || !sign(parts[0] + "." + parts[1]).equals(parts[2])) {
+            if (parts.length != 3 || !MessageDigest.isEqual(
+                    sign(parts[0] + "." + parts[1]).getBytes(StandardCharsets.US_ASCII),
+                    parts[2].getBytes(StandardCharsets.UTF_8))) {
                 return null;
             }
             Map<String, Object> claims = mapper.readValue(
@@ -53,7 +63,7 @@ public class JwtService {
 
     private String sign(String value) throws Exception {
         Mac mac = Mac.getInstance("HmacSHA256");
-        mac.init(new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+        mac.init(key);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(
                 mac.doFinal(value.getBytes(StandardCharsets.UTF_8)));
     }

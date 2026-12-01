@@ -100,7 +100,7 @@ public class CollectionRepository {
                     new Column("requestId", "request_id", Kind.LONG),
                     new Column("status", "status", Kind.STRING),
                     CREATED_AT),
-                    "date DESC, time DESC, id DESC",
+                    "date DESC NULLS LAST, time DESC NULLS LAST, id DESC",
                     Set.of("confirmada", "pendiente", "cancelada", "completada")));
 
     private enum Kind {
@@ -272,12 +272,7 @@ public class CollectionRepository {
                 continue;
             }
             if (column.kind() == Kind.INSTANT) {
-                if (insert && !body.hasNonNull(column.json())) {
-                    continue;
-                }
-                if (!body.has(column.json())) {
-                    continue;
-                }
+                continue;
             }
             if (!insert && !body.has(column.json())) {
                 continue;
@@ -364,18 +359,22 @@ public class CollectionRepository {
     }
 
     private static RuntimeException translate(SQLException exception) {
-        if (exception instanceof java.sql.SQLIntegrityConstraintViolationException integrity) {
-            String message = String.valueOf(integrity.getMessage()).toLowerCase();
+        String sqlState = exception.getSQLState();
+        if ("22001".equals(sqlState)) {
+            return new BadRequestException("Algún campo supera la longitud permitida.");
+        }
+        if (sqlState != null && sqlState.startsWith("23")) {
+            String message = String.valueOf(exception.getMessage()).toLowerCase(java.util.Locale.ROOT);
             if (message.contains("status")) {
                 return new BadRequestException("El estado indicado no es válido.");
             }
             if (message.contains("role")) {
                 return new BadRequestException("El rol indicado no es válido.");
             }
-            if (message.contains("username")) {
+            if ("23505".equals(sqlState) && message.contains("username")) {
                 return new BadRequestException("Ese nombre de usuario ya existe.");
             }
-            if (message.contains("not-null") || message.contains("null value")) {
+            if ("23502".equals(sqlState) || "23503".equals(sqlState)) {
                 return new BadRequestException("Faltan campos obligatorios o algún valor no es válido.");
             }
         }

@@ -12,7 +12,7 @@ class PasswordResetControllerTest {
     JdbcTemplate jdbc = mock(JdbcTemplate.class);
     PasswordEncoder encoder = mock(PasswordEncoder.class);
     MailQueue mail = mock(MailQueue.class);
-    PasswordResetController controller = new PasswordResetController(jdbc, encoder, mail, "https://example.com");
+    PasswordResetController controller = new PasswordResetController(jdbc, encoder, mail, "https://example.com", "recovery@example.com");
     @Test void unknownAccountDoesNotSendMail() {
         assertTrue(controller.request(new PasswordResetController.Start("unknown")).containsKey("message"));
         verifyNoInteractions(mail);
@@ -21,7 +21,7 @@ class PasswordResetControllerTest {
         when(jdbc.queryForList(contains("SELECT id, username"), eq("manager")))
             .thenReturn(List.of(Map.of("id", 2L, "username", "manager")));
         controller.request(new PasswordResetController.Start("manager"));
-        verify(mail).enqueue(eq("alvarochp@gmail.com"), contains("manager"), contains("https://example.com/admin/login#reset="));
+        verify(mail).enqueue(eq("recovery@example.com"), contains("manager"), contains("https://example.com/admin/login#reset="));
         verify(jdbc).update(contains("INSERT INTO password_resets"), eq(2L), matches("[a-f0-9]{64}"));
     }
     @Test void cooldownPreventsDuplicateEmail() {
@@ -42,6 +42,6 @@ class PasswordResetControllerTest {
         controller.confirm(new PasswordResetController.Finish("valid", "a-long-password"));
         verify(jdbc).update("UPDATE users SET password = ? WHERE id = ?", "bcrypt-hash", 1L);
         verify(jdbc).update("DELETE FROM password_resets WHERE user_id = ?", 1L);
-        verify(mail).enqueue(eq("alvarochp@gmail.com"), contains("Contraseña cambiada"), contains("admin"));
+        verify(mail).enqueue(eq("recovery@example.com"), contains("Contraseña cambiada"), contains("admin"));
     }
 }
