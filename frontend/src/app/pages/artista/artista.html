@@ -21,6 +21,8 @@
           <p>Aún no hay trabajos publicados de este artista.</p>
         }
       </section>
+    } @else if (artists() === undefined) {
+      <p role="status">Cargando perfil…</p>
     } @else {
       <section>
         <h2>Artista no encontrado</h2>

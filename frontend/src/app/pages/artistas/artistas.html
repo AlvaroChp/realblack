@@ -6,6 +6,9 @@
     @for (artist of artists(); track artist.id) {
       <article>
         <h3><a [routerLink]="['/artistas', artist.id]">{{ artist.name }}</a></h3>
+        @if (artist.image) {
+          <img class="artist-photo" [src]="artist.image" alt="" width="160" height="160" loading="lazy">
+        }
         <p>{{ artist.bio }}</p>
         <p>Especialidad: {{ artist.specialty }}</p>
       </article>
