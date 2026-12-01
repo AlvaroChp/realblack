@@ -29,7 +29,7 @@ Los archivos `scripts/schema.sql` y `scripts/data.sql` corresponden a MySQL. Si 
 
 ## 3. Publicar en Render
 
-En Render, elige **New → Blueprint**, conecta el nuevo repositorio y acepta la configuración de `render.yaml`. El Blueprint solicita una instancia **Starter de pago** en Frankfurt, necesaria en Render si quieres usar el envío SMTP actual por el puerto 587. Revisa el coste antes de confirmar.
+Primero, verifica un remitente y genera una clave de API en [Brevo](EMAIL_SETUP.md). En Render, elige **New → Blueprint**, conecta el nuevo repositorio y acepta la configuración de `render.yaml`. El Blueprint selecciona **Free** en Frankfurt y envía los correos por HTTPS a través de Brevo. Tras 15 minutos sin visitas, Render puede suspender el servicio hasta la siguiente petición.
 
 | Variable en Render | Qué debes introducir |
 |---|---|
@@ -37,13 +37,13 @@ En Render, elige **New → Blueprint**, conecta el nuevo repositorio y acepta la
 | `SPRING_DATASOURCE_USERNAME` | `realblack_app.REFERENCIA_DEL_PROYECTO` |
 | `SPRING_DATASOURCE_PASSWORD` | La contraseña generada por el script del usuario limitado. |
 | `BOOTSTRAP_ADMIN_PASSWORD` | Una contraseña nueva de al menos 12 caracteres y hasta 72 bytes. Se usa para crear el primer usuario del panel, `admin`. |
-| `SMTP_USERNAME` | La dirección de Gmail del estudio. Se utiliza también como remitente por defecto. |
-| `SMTP_PASSWORD` | La contraseña de aplicación de Gmail. Sigue [la guía de correo](EMAIL_SETUP.md). |
+| `MAIL_FROM` | La dirección que has verificado como remitente en Brevo. |
+| `BREVO_API_KEY` | La clave de API de Brevo. Sigue [la guía de correo](EMAIL_SETUP.md). |
 | `PASSWORD_RESET_RECIPIENT` | El buzón del estudio autorizado para recuperar todas las cuentas del panel. |
 
 Render genera `JWT_SECRET`. La aplicación toma la URL pública de Render para los enlaces de recuperación. Si añades un dominio propio, configura `FRONTEND_URL=https://tu-dominio` en el servicio y vuelve a desplegar.
 
-[Guía de Render Blueprints](https://render.com/docs/infrastructure-as-code) · [Envío SMTP desde Render](https://render.com/articles/can-i-send-email-over-smtp-from-render)
+[Guía de Render Blueprints](https://render.com/docs/infrastructure-as-code) · [Límites de Render Free](https://render.com/docs/free)
 
 ## 4. Comprobar y abrir al público
 

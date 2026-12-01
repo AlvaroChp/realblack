@@ -1,17 +1,15 @@
-# Correo de RealBlack Tattoo
+# Correo de RealBlack Tattoo con Render Free
 
-Cuando llega una solicitud, la API guarda la solicitud, la cita pendiente y el correo de confirmación en una sola transacción. Después, el proceso de correo envía el mensaje desde la cola y reintenta los fallos. Puede comprobarse el resultado en los logs de Render y en la tabla privada `realblack.email_outbox`.
+Spring Boot guarda las confirmaciones de cita y los enlaces de recuperación en PostgreSQL. Un proceso en segundo plano los envía por la API HTTPS de Brevo. Si falla el envío, la cola conserva el mensaje y lo reintenta cuando el servicio está activo.
 
-## Configurar Gmail
+1. Crea una cuenta **Free** en [Brevo](https://www.brevo.com/).
+2. En **Settings → Senders, Domains & Dedicated IPs → Senders**, añade un remitente y completa la verificación. Si usas Gmail como remitente, Brevo puede mostrar una dirección `brevosend.com` en el mensaje. Las respuestas se dirigen a la dirección que configuraste.
+3. En **Settings → SMTP & API → API Keys**, genera una clave para RealBlack Tattoo. Guarda la clave para pegarla directamente en Render.
+4. Al configurar el Blueprint en Render, pon la dirección verificada en `MAIL_FROM`, la clave de API en `BREVO_API_KEY` y tu buzón de recuperación en `PASSWORD_RESET_RECIPIENT`. El Blueprint activa el correo y selecciona el transporte `brevo`. Si quieres que las respuestas vayan a otro buzón, añade `MAIL_REPLY_TO`.
+5. Envía una solicitud de cita con un correo que controles y prueba la recuperación del panel. Comprueba los resultados en **Transactional → Logs** de Brevo y en tu bandeja de entrada.
 
-1. Activa la verificación en dos pasos en la cuenta de Google del estudio.
-2. Crea una **contraseña de aplicación** para RealBlack Tattoo en tu cuenta de Google. Guarda esa contraseña en Render como `SMTP_PASSWORD`. Google puede desactivar esta opción según la configuración de la cuenta.
-3. Configura `SMTP_USERNAME` con el correo de Gmail. Por defecto, también será el remitente y la dirección de respuesta. Puedes configurar `MAIL_FROM` y `MAIL_REPLY_TO` si tu cuenta admite esas direcciones.
-4. Configura `PASSWORD_RESET_RECIPIENT` con el buzón controlado por la persona responsable de todas las cuentas del panel. Los enlaces duran 30 minutos, son de un solo uso y solo se vuelven a emitir pasados cinco minutos.
-5. Publica el cambio y prueba ambos correos desde el sitio de producción con direcciones que controles. Gmail utiliza `smtp.gmail.com:587` con STARTTLS. El plan Starter de Render permite usar ese puerto.
+Brevo Free incluye hasta **300 correos al día**. Render Free suspende el servicio tras 15 minutos sin recibir tráfico. Si quedan correos pendientes, el proceso los reintenta al reactivarse. Los enlaces de recuperación caducan a los 30 minutos, así que, si un envío se retrasa, puede ser necesario solicitar otro enlace.
 
-El envío está activado en el Blueprint de Render. En local puedes dejar `MAIL_ENABLED=false` para guardar los mensajes en la cola sin enviarlos. Si configuras `FRONTEND_URL`, usa la URL base de la web. Sin esa variable, la producción usa la URL de Render y el entorno de desarrollo usa `http://localhost:4200`.
+En local, el correo está desactivado por defecto. Puedes probar Brevo configurando `MAIL_ENABLED=true`, `MAIL_TRANSPORT=brevo`, `BREVO_API_KEY` y `MAIL_FROM`. Para seguir usando Gmail SMTP en local, selecciona `MAIL_TRANSPORT=smtp` y define `SMTP_USERNAME` y `SMTP_PASSWORD` con la contraseña de aplicación de Gmail.
 
-La columna `sent_at` indica que el servidor SMTP aceptó el mensaje. Comprueba también que el mensaje aparece en la bandeja del destinatario.
-
-[Contraseñas de aplicación de Google](https://support.google.com/accounts/answer/185833?hl=es) · [SMTP en Render](https://render.com/articles/can-i-send-email-over-smtp-from-render)
+[Plan Free de Brevo](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan) · [Remitentes y dominios](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders) · [Render Free](https://render.com/docs/free)
