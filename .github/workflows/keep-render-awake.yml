@@ -1,0 +1,46 @@
+name: Keep Render Awake
+
+on:
+  schedule:
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+    inputs:
+      health_url:
+        description: "URL completa del endpoint de health (opcional)"
+        required: false
+        type: string
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Resolve health endpoint URL
+        id: resolve_url
+        env:
+          INPUT_HEALTH_URL: ${{ inputs.health_url }}
+          SECRET_HEALTH_URL: ${{ secrets.RENDER_HEALTH_URL }}
+          VAR_HEALTH_URL: ${{ vars.RENDER_HEALTH_URL }}
+        run: |
+          URL="${INPUT_HEALTH_URL}"
+          if [ -z "$URL" ]; then
+            URL="${SECRET_HEALTH_URL}"
+          fi
+          if [ -z "$URL" ]; then
+            URL="${VAR_HEALTH_URL}"
+          fi
+
+          if [ -z "$URL" ]; then
+            echo "No hay URL configurada. Define RENDER_HEALTH_URL en Settings > Secrets and variables."
+            exit 1
+          fi
+
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Ping backend health endpoint
+        run: |
+          curl --fail --silent --show-error \
+            --max-time 30 \
+            --retry 2 \
+            --retry-delay 2 \
+            "${{ steps.resolve_url.outputs.url }}"
