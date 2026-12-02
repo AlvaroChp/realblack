@@ -21,6 +21,7 @@ jobs:
           INPUT_HEALTH_URL: ${{ inputs.health_url }}
           SECRET_HEALTH_URL: ${{ secrets.RENDER_HEALTH_URL }}
           VAR_HEALTH_URL: ${{ vars.RENDER_HEALTH_URL }}
+          DEFAULT_HEALTH_URL: https://realblack-tattoo.onrender.com/api/health
         run: |
           URL="${INPUT_HEALTH_URL}"
           if [ -z "$URL" ]; then
@@ -31,8 +32,7 @@ jobs:
           fi
 
           if [ -z "$URL" ]; then
-            echo "No hay URL configurada. Define RENDER_HEALTH_URL en Settings > Secrets and variables."
-            exit 1
+            URL="${DEFAULT_HEALTH_URL}"
           fi
 
           echo "url=$URL" >> "$GITHUB_OUTPUT"
