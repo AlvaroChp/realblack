@@ -8,6 +8,7 @@ import { Artist, PortfolioWork } from '../../core/models';
   imports: [FormsModule, ImageInput],
   selector: 'app-admin-portfolio',
   templateUrl: './portfolio.html',
+  styleUrl: './portfolio.css',
 })
 export class AdminPortfolio {
   private api = inject(ApiService);

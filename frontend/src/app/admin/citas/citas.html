@@ -1,6 +1,44 @@
 <main>
   <h2>Gestión de citas</h2>
 
+  <section class="appointments-list">
+    <h3>Citas agendadas</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Cliente</th>
+          <th>Artista</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (appointment of appointments(); track appointment.id) {
+          <tr>
+            <td><span class="field-label" aria-hidden="true">Fecha</span>{{ appointment.date || 'Sin fecha' }}</td>
+            <td><span class="field-label" aria-hidden="true">Hora</span>{{ appointment.time || '—' }}</td>
+            <td><span class="field-label" aria-hidden="true">Cliente</span>{{ appointment.clientName }}</td>
+            <td><span class="field-label" aria-hidden="true">Artista</span>{{ appointment.artistName }}</td>
+            <td><span class="field-label" aria-hidden="true">Estado</span>{{ appointment.status }}</td>
+            <td>
+              <span class="field-label" aria-hidden="true">Acción</span>
+              <div class="card-actions">
+                <button type="button" class="ghost" (click)="edit(appointment)">Editar</button>
+                <button type="button" class="danger" (click)="remove(appointment)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">No hay citas registradas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
   <section>
     <h3>{{ editingId() ? 'Editar cita' : 'Nueva cita' }}</h3>
 
@@ -71,40 +109,5 @@
         }
       </div>
     </form>
-  </section>
-
-  <section>
-    <h3>Citas agendadas</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Fecha</th>
-          <th>Hora</th>
-          <th>Cliente</th>
-          <th>Artista</th>
-          <th>Estado</th>
-          <th>Acción</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (appointment of appointments(); track appointment.id) {
-          <tr>
-            <td>{{ appointment.date || 'Sin fecha' }}</td>
-            <td>{{ appointment.time || '—' }}</td>
-            <td>{{ appointment.clientName }}</td>
-            <td>{{ appointment.artistName }}</td>
-            <td>{{ appointment.status }}</td>
-            <td class="card-actions">
-              <button type="button" class="ghost" (click)="edit(appointment)">Editar</button>
-              <button type="button" class="danger" (click)="remove(appointment)">Eliminar</button>
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="6">No hay citas registradas.</td>
-          </tr>
-        }
-      </tbody>
-    </table>
   </section>
 </main>

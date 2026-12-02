@@ -1,6 +1,40 @@
 <main>
   <h2>Gestión de artistas</h2>
 
+  <section class="artists-list">
+    <h3>Perfiles publicados</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Especialidad</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (artist of artists(); track artist.id) {
+          <tr>
+            <td><span class="field-label" aria-hidden="true">Nombre</span>{{ artist.name }}</td>
+            <td><span class="field-label" aria-hidden="true">Descripción</span>{{ artist.bio }}</td>
+            <td><span class="field-label" aria-hidden="true">Especialidad</span>{{ artist.specialty }}</td>
+            <td>
+              <span class="field-label" aria-hidden="true">Acción</span>
+              <div class="card-actions">
+                <button type="button" class="ghost" (click)="edit(artist)">Editar</button>
+                <button type="button" class="danger" (click)="remove(artist)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">No hay artistas publicados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
   <section>
     <h3>{{ editingId() ? 'Editar artista' : 'Nuevo artista' }}</h3>
 
@@ -28,36 +62,5 @@
         }
       </div>
     </form>
-  </section>
-
-  <section>
-    <h3>Perfiles publicados</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Nombre</th>
-          <th>Descripción</th>
-          <th>Especialidad</th>
-          <th>Acción</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (artist of artists(); track artist.id) {
-          <tr>
-            <td>{{ artist.name }}</td>
-            <td>{{ artist.bio }}</td>
-            <td>{{ artist.specialty }}</td>
-            <td class="card-actions">
-              <button type="button" class="ghost" (click)="edit(artist)">Editar</button>
-              <button type="button" class="danger" (click)="remove(artist)">Eliminar</button>
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="4">No hay artistas publicados.</td>
-          </tr>
-        }
-      </tbody>
-    </table>
   </section>
 </main>

@@ -8,6 +8,7 @@ import { Appointment } from '../../core/models';
   imports: [FormsModule],
   selector: 'app-admin-citas',
   templateUrl: './citas.html',
+  styleUrl: './citas.css',
 })
 export class Citas {
   private api = inject(ApiService);

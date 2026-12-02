@@ -8,6 +8,7 @@ import { Artist } from '../../core/models';
   imports: [FormsModule, ImageInput],
   selector: 'app-admin-artistas',
   templateUrl: './artistas.html',
+  styleUrl: './artistas.css',
 })
 export class AdminArtistas {
   private api = inject(ApiService);

@@ -1,6 +1,49 @@
 <main>
   <h2>Gestión de portfolio</h2>
 
+  <section class="portfolio-list">
+    <h3>Trabajos publicados</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Descripción</th>
+          <th>Artista</th>
+          <th>Imagen</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (work of works(); track work.id) {
+          <tr>
+            <td><span class="field-label" aria-hidden="true">Título</span>{{ work.title }}</td>
+            <td><span class="field-label" aria-hidden="true">Descripción</span>{{ work.description }}</td>
+            <td><span class="field-label" aria-hidden="true">Artista</span>{{ artistName(work.artistId) }}</td>
+            <td>
+              <span class="field-label" aria-hidden="true">Imagen</span>
+              @if (work.image) {
+                <img class="work-image" [src]="work.image" [alt]="work.title">
+              } @else {
+                —
+              }
+            </td>
+            <td>
+              <span class="field-label" aria-hidden="true">Acción</span>
+              <div class="card-actions">
+                <button type="button" class="ghost" (click)="edit(work)">Editar</button>
+                <button type="button" class="danger" (click)="remove(work)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No hay trabajos publicados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
   <section>
     <h3>{{ editingId() ? 'Editar trabajo' : 'Nuevo trabajo' }}</h3>
 
@@ -34,44 +77,5 @@
         }
       </div>
     </form>
-  </section>
-
-  <section>
-    <h3>Trabajos publicados</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Título</th>
-          <th>Descripción</th>
-          <th>Artista</th>
-          <th>Imagen</th>
-          <th>Acción</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (work of works(); track work.id) {
-          <tr>
-            <td>{{ work.title }}</td>
-            <td>{{ work.description }}</td>
-            <td>{{ artistName(work.artistId) }}</td>
-            <td>
-              @if (work.image) {
-                <img [src]="work.image" [alt]="work.title" style="max-width: 96px; max-height: 72px;">
-              } @else {
-                —
-              }
-            </td>
-            <td class="card-actions">
-              <button type="button" class="ghost" (click)="edit(work)">Editar</button>
-              <button type="button" class="danger" (click)="remove(work)">Eliminar</button>
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="5">No hay trabajos publicados.</td>
-          </tr>
-        }
-      </tbody>
-    </table>
   </section>
 </main>
