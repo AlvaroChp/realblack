@@ -23,15 +23,35 @@ jobs:
           VAR_HEALTH_URL: ${{ vars.RENDER_HEALTH_URL }}
           DEFAULT_HEALTH_URL: https://realblack-tattoo.onrender.com/api/health
         run: |
+          is_valid_url() {
+            case "$1" in
+              http://*|https://*) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+
+          sanitize_url() {
+            case "$1" in
+              *TU-SERVICIO*|*example.com*) echo "" ;;
+              *) echo "$1" ;;
+            esac
+          }
+
           URL="${INPUT_HEALTH_URL}"
+          URL="$(sanitize_url "$URL")"
           if [ -z "$URL" ]; then
-            URL="${SECRET_HEALTH_URL}"
+            URL="$(sanitize_url "${SECRET_HEALTH_URL}")"
           fi
           if [ -z "$URL" ]; then
-            URL="${VAR_HEALTH_URL}"
+            URL="$(sanitize_url "${VAR_HEALTH_URL}")"
           fi
 
           if [ -z "$URL" ]; then
+            URL="${DEFAULT_HEALTH_URL}"
+          fi
+
+          if ! is_valid_url "$URL"; then
+            echo "URL invalida detectada, usando fallback por defecto."
             URL="${DEFAULT_HEALTH_URL}"
           fi
 
