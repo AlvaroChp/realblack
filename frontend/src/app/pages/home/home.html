@@ -13,6 +13,11 @@
     @for (work of featured(); track work.id) {
       <article>
         <h3><a [routerLink]="['/portfolio', work.id]">{{ work.title }}</a></h3>
+        @if (work.image) {
+          <a [routerLink]="['/portfolio', work.id]">
+            <img [src]="work.image" [alt]="work.title" loading="lazy" style="max-width: min(100%, 320px); max-height: 240px; object-fit: contain;">
+          </a>
+        }
         <p>{{ work.description }}</p>
       </article>
     } @empty {
