@@ -10,23 +10,19 @@
         <a routerLink="/artistas">Volver a artistas</a>
       </article>
 
-      <section>
+      <section class="gallery-grid">
         <h3>Trabajos de {{ artist.name }}</h3>
-        @if (artistWorks().length) {
-          <ul class="work-grid">
-            @for (work of artistWorks(); track work.id) {
-              <li>
-                <a class="work-link" [routerLink]="['/portfolio', work.id]">
-                  @if (work.image) {
-                    <img [src]="work.image" alt="" width="200" height="200" loading="lazy">
-                  }
-                  <span>{{ work.title }}</span>
-                </a>
-                <p>{{ work.description }}</p>
-              </li>
+        @for (work of artistWorks(); track work.id) {
+          <article>
+            <h4><a [routerLink]="['/portfolio', work.id]">{{ work.title }}</a></h4>
+            @if (work.image) {
+              <a [routerLink]="['/portfolio', work.id]">
+                <img [src]="work.image" [alt]="work.title" loading="lazy">
+              </a>
             }
-          </ul>
-        } @else {
+            <p>{{ work.description }}</p>
+          </article>
+        } @empty {
           <p>Aún no hay trabajos publicados de este artista.</p>
         }
       </section>

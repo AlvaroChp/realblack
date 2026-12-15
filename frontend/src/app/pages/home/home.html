@@ -8,7 +8,7 @@
     </div>
   </section>
 
-  <section class="featured">
+  <section class="gallery-grid">
     <h2>Trabajos destacados</h2>
     @for (work of featured(); track work.id) {
       <article>
@@ -26,7 +26,7 @@
     <a routerLink="/portfolio">Ver portfolio completo</a>
   </section>
 
-  <section class="featured">
+  <section class="gallery-grid">
     <h2>Nuestros artistas</h2>
     @for (artist of artists(); track artist.id) {
       <article>

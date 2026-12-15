@@ -2,12 +2,14 @@
   <h2>Nuestros artistas</h2>
   <p>Conoce a los profesionales de RealBlack Tattoo.</p>
 
-  <section>
+  <section class="gallery-grid">
     @for (artist of artists(); track artist.id) {
       <article>
         <h3><a [routerLink]="['/artistas', artist.id]">{{ artist.name }}</a></h3>
         @if (artist.image) {
-          <img class="artist-photo" [src]="artist.image" alt="" width="160" height="160" loading="lazy">
+          <a [routerLink]="['/artistas', artist.id]">
+            <img [src]="artist.image" [alt]="artist.name" loading="lazy">
+          </a>
         }
         <p>{{ artist.bio }}</p>
         <p>Especialidad: {{ artist.specialty }}</p>

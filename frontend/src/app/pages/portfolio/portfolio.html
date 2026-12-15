@@ -19,14 +19,14 @@
     </div>
   </section>
 
-  <section>
+  <section class="gallery-grid">
     <h3>Trabajos</h3>
     @for (work of works().filter(w => !selectedArtist() || w.artistId === selectedArtist()); track work.id) {
       <article>
         <h4><a [routerLink]="['/portfolio', work.id]">{{ work.title }}</a></h4>
         @if (work.image) {
           <a [routerLink]="['/portfolio', work.id]">
-            <img [src]="work.image" [alt]="work.title" style="max-width: 320px; max-height: 240px;">
+            <img [src]="work.image" [alt]="work.title" loading="lazy">
           </a>
         }
         <p>{{ work.description }}</p>

@@ -366,3 +366,27 @@ main > *:nth-child(4) { animation-delay: 130ms; }
     padding: 0.9rem;
   }
 }
+
+.gallery-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  min-width: 0;
+}
+
+.gallery-grid > :is(h2, h3, p, a) {
+  grid-column: 1 / -1;
+}
+
+.gallery-grid article {
+  overflow-wrap: anywhere;
+}
+
+.gallery-grid article > a {
+  display: block;
+}
+
+.gallery-grid article img {
+  margin-inline: auto;
+  max-width: min(100%, 320px);
+  max-height: 240px;
+  object-fit: contain;
+}
