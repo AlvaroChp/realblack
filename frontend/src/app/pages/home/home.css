@@ -1,0 +1,23 @@
+.featured {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  min-width: 0;
+}
+
+.featured > :is(h2, p, a) {
+  grid-column: 1 / -1;
+}
+
+.featured article {
+  overflow-wrap: anywhere;
+}
+
+.featured article > a {
+  display: block;
+  text-align: center;
+}
+
+.featured article img {
+  max-width: min(100%, 320px);
+  max-height: 240px;
+  object-fit: contain;
+}

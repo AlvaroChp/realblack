@@ -7,6 +7,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
   imports: [RouterLink],
   selector: 'app-home',
   templateUrl: './home.html',
+  styleUrl: './home.css',
 })
 export class Home {
   private api = inject(ApiService);

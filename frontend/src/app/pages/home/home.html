@@ -8,14 +8,14 @@
     </div>
   </section>
 
-  <section>
+  <section class="featured">
     <h2>Trabajos destacados</h2>
     @for (work of featured(); track work.id) {
       <article>
         <h3><a [routerLink]="['/portfolio', work.id]">{{ work.title }}</a></h3>
         @if (work.image) {
           <a [routerLink]="['/portfolio', work.id]">
-            <img [src]="work.image" [alt]="work.title" loading="lazy" style="max-width: min(100%, 320px); max-height: 240px; object-fit: contain;">
+            <img [src]="work.image" [alt]="work.title" loading="lazy">
           </a>
         }
         <p>{{ work.description }}</p>
@@ -26,11 +26,16 @@
     <a routerLink="/portfolio">Ver portfolio completo</a>
   </section>
 
-  <section>
+  <section class="featured">
     <h2>Nuestros artistas</h2>
     @for (artist of artists(); track artist.id) {
       <article>
         <h3><a [routerLink]="['/artistas', artist.id]">{{ artist.name }}</a></h3>
+        @if (artist.image) {
+          <a [routerLink]="['/artistas', artist.id]">
+            <img [src]="artist.image" [alt]="artist.name" loading="lazy">
+          </a>
+        }
         <p>{{ artist.bio }}</p>
         <p>Especialidad: {{ artist.specialty }}</p>
       </article>
