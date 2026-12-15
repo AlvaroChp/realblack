@@ -156,6 +156,7 @@ hr {
 
 main section > a,
 main article > a,
+.gallery-grid .photo-frame,
 form button,
 button,
 input[type="submit"] {
@@ -368,7 +369,7 @@ main > *:nth-child(4) { animation-delay: 130ms; }
 }
 
 .gallery-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   min-width: 0;
 }
 
@@ -380,7 +381,12 @@ main > *:nth-child(4) { animation-delay: 130ms; }
   overflow-wrap: anywhere;
 }
 
-.gallery-grid article > a {
+.gallery-grid .photo-frame {
+  cursor: default;
+}
+
+.gallery-grid article > a,
+.gallery-grid .photo-frame {
   display: block;
 }
 

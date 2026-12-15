@@ -1,20 +1,24 @@
 <main>
   @if (work(); as w) {
+    <section class="gallery-grid">
       <article>
         <h2>{{ w.title }}</h2>
         @if (w.image) {
-          <img [src]="w.image" [alt]="w.title">
+          <div class="photo-frame">
+            <img [src]="w.image" [alt]="w.title">
+          </div>
         }
         <p>{{ w.description }}</p>
         @if (artist(); as a) {
           <p>Artista: <a [routerLink]="['/artistas', a.id]">{{ a.name }}</a></p>
         }
-        <a routerLink="/portfolio">Volver al portfolio</a>
       </article>
-    } @else {
-      <section>
-        <h2>Trabajo no encontrado</h2>
-        <a routerLink="/portfolio">Volver al portfolio</a>
-      </section>
-    }
+      <a routerLink="/portfolio">Volver al portfolio</a>
+    </section>
+  } @else {
+    <section>
+      <h2>Trabajo no encontrado</h2>
+      <a routerLink="/portfolio">Volver al portfolio</a>
+    </section>
+  }
 </main>
